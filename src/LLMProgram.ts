@@ -2,7 +2,7 @@ import fs from 'fs';
 import path from 'path';
 import { OpenAI } from 'openai';
 import yaml from 'js-yaml';
-import Handlebars from 'handlebars';
+import { compilePrompt, type TemplateEngine } from './templates';
 import Ajv, { JSONSchemaType } from 'ajv';
 import { createHash } from 'crypto';
 import { RedisClientType, createClient } from 'redis';
@@ -28,6 +28,7 @@ export interface ProgramConfig {
   input_schema: any;
   output_schema: any;
   template: string;
+  template_engine?: TemplateEngine;
   database?: {
     path?: string;
   };
@@ -182,7 +183,7 @@ export class LLMProgram {
   private tools: Array<any> = [];
   private local_cache: Map<string, { value: any; timestamp: number }> = new Map();
   private local_cache_ttl: number = 300; // 5 minutes
-  private compiledTemplate: HandlebarsTemplateDelegate;
+  private compiledTemplate: (context: object) => string;
 
   constructor(
     private program_path: string,
@@ -190,7 +191,7 @@ export class LLMProgram {
   ) {
     // Load config
     this.config = this.loadConfig();
-    this.compiledTemplate = Handlebars.compile(this.config.template, { noEscape: true });
+    this.compiledTemplate = compilePrompt(this.config.template, this.config.template_engine);
     
     // Initialize OpenAI client
     this.client = new OpenAI({
