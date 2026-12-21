@@ -74,6 +74,33 @@ template: |
   {{text}}
 ```
 
+### Prompt templates
+
+The `template` field defaults to [Nunjucks](https://mozilla.github.io/nunjucks/templating.html).
+This lets the Python examples use Jinja-style conditions (`if`, `elif`, `else`),
+`join`, and `tojson`. For example, this prompt includes a length only when supplied.
+
+```yaml
+template: |
+  Summarize the text{% if max_length %} in {{ max_length }} words{% endif %}.
+  {{ text }}
+```
+
+**Migrating an existing program?** Add `template_engine: handlebars` at the top
+level to keep Handlebars blocks, helpers and trailing whitespace. Both engines
+insert plain text without HTML escaping. The default drops one trailing newline
+from the template, as Python’s Jinja does.
+
+Use trusted program files. [Nunjucks](https://mozilla.github.io/nunjucks/api.html)
+runs inline here without a file loader and does not sandbox templates.
+One difference from Python matters for optional fields. Empty objects and arrays
+are truthy in JavaScript. Use `{% if location and location | length %}` to
+skip an empty location on both platforms.
+
+The [conformance tests](test/conformance.test.ts) compare four programs with
+the Python library without making model calls. See the [fixture generator](test/fixtures/conformance/generate.py)
+to refresh the reference prompts.
+
 ### Using the Library
 
 ```typescript
