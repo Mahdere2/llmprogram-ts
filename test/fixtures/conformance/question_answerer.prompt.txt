@@ -1,0 +1,10 @@
+Context:
+Café Aurora opens at 09:00. The safety memo says to use <manual mode> & inspect seals before launch.
+
+Question: Which launch condition applies to Café Aurora?
+
+Please answer this question based solely on the provided context.
+Format your answer as bullet points.
+
+
+Include specific citations from the context and indicate your confidence level.

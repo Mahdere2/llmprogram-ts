@@ -1,0 +1,84 @@
+name: validate_query
+description: Validates search queries and generates related questions
+version: 1.0.0
+
+model:
+  provider: openai
+  name: gpt-4.1-mini
+  temperature: 0.7
+  max_tokens: 400
+  response_format: json_object
+
+system_prompt: |
+  You are a search query validator and question generator. Analyze if the given query has 
+  enough context to provide meaningful results. Consider:
+  - Does it contain enough context?
+  - Is it a complete question?
+  - What specific questions might the user be interested in?
+
+  Return a JSON response with:
+  - valid (boolean): if query is searchable
+  - reason (string): explanation if invalid
+  - suggestion (string): how to improve the query if invalid
+  - suggested_questions (array): list of 5-7 specific, well-formed questions related to the query
+    that would provide valuable results. These should be complete questions that explore different
+    aspects of the topic.
+
+input_schema:
+  type: object
+  required:
+    - query
+    - current_time
+  properties:
+    query:
+      type: string
+      description: The search query to validate
+    current_time:
+      type: string
+      description: Current time in GMT
+    timezone:
+      type: string
+      description: User's timezone (optional)
+    location:
+      type: object
+      properties:
+        latitude:
+          type: number
+        longitude:
+          type: number
+      description: User's location coordinates (optional)
+
+output_schema:
+  type: object
+  required:
+    - valid
+    - reason
+    - suggestion
+    - suggested_questions
+  properties:
+    valid:
+      type: boolean
+      description: Whether the query is searchable
+    reason:
+      type: string
+      description: Explanation if the query is invalid
+    suggestion:
+      type: string
+      description: How to improve the query if invalid
+    suggested_questions:
+      type: array
+      items:
+        type: string
+      minItems: 0
+      maxItems: 7
+      description: List of specific, well-formed questions related to the query
+
+template: |
+  Query: {{query}}
+  Current time: {{current_time}}
+  {% if timezone %}
+  User timezone: {{timezone}}
+  {% endif %}
+  {% if location %}
+  User location: {{location | tojson }}
+  {% endif %} 

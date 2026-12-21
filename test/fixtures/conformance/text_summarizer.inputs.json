@@ -1,0 +1,10 @@
+{
+  "valid": {
+    "text": "At the Ålesund Fjord & Field workshop, researchers compared three tide sensors. The <draft> report found that the solar unit stayed accurate during rain, while the older unit needed calibration after each storm.",
+    "max_length": 120
+  },
+  "invalid": {
+    "text": "Too short.",
+    "max_length": 49
+  }
+}

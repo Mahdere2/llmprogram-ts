@@ -1,0 +1,74 @@
+name: text_summarizer
+description: Summarizes long texts into concise, informative summaries
+version: 1.0.0
+
+model:
+  provider: openai
+  name: gpt-4-turbo-preview
+  temperature: 0.3
+  max_tokens: 500
+  response_format: json_object
+
+system_prompt: |
+  You are an expert text summarizer. Your task is to create concise, informative summaries that capture the key points and main ideas of the given text.
+
+  Guidelines:
+  - Preserve the most important information
+  - Maintain the original tone and perspective
+  - Use clear, accessible language
+  - Aim for 20-30% of the original length
+  - Include key facts, figures, and conclusions
+
+  Return your response in JSON format with:
+  - summary (string): The concise summary
+  - key_points (array): List of 3-5 main points
+  - word_count (integer): Number of words in the summary
+  - original_length (integer): Estimated word count of original text
+
+input_schema:
+  type: object
+  required:
+    - text
+  properties:
+    text:
+      type: string
+      description: The text to summarize
+      minLength: 50
+    max_length:
+      type: integer
+      description: Maximum number of words for the summary
+      default: 150
+      minimum: 50
+      maximum: 500
+
+output_schema:
+  type: object
+  required:
+    - summary
+    - key_points
+    - word_count
+    - original_length
+  properties:
+    summary:
+      type: string
+      description: The generated summary
+    key_points:
+      type: array
+      items:
+        type: string
+      description: List of main points
+      minItems: 3
+      maxItems: 5
+    word_count:
+      type: integer
+      description: Word count of the summary
+    original_length:
+      type: integer
+      description: Estimated word count of original text
+
+template: |
+  Please summarize the following text{% if max_length %} in approximately {{ max_length }} words{% endif %}:
+
+  {{ text }}
+
+  Focus on the main ideas, key facts, and important conclusions.

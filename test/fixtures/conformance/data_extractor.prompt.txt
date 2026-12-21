@@ -1,0 +1,6 @@
+Extract structured data from the following text. Focus on these types: people, organizations, locations.
+
+Text to analyze:
+Dr. Lian Østby of Aurora Labs met Fjord Council in Oslo on 2026-12-20; the <pilot> budget was €4,000 & the team will publish results in January.
+
+Please extract and structure all relevant information with confidence scores.

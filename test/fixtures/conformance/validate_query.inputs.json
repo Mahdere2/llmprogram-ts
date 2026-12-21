@@ -1,0 +1,14 @@
+{
+  "valid": {
+    "query": "How will the coastal transit plan affect winter ferries?",
+    "current_time": "2026-12-21T09:30:00Z",
+    "timezone": "Europe/Oslo",
+    "location": {
+      "longitude": 10.7522,
+      "latitude": 59.9139
+    }
+  },
+  "invalid": {
+    "query": "weather"
+  }
+}

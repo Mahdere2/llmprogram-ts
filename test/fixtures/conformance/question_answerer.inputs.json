@@ -1,0 +1,11 @@
+{
+  "valid": {
+    "question": "Which launch condition applies to Café Aurora?",
+    "context": "Café Aurora opens at 09:00. The safety memo says to use <manual mode> & inspect seals before launch.",
+    "answer_style": "bullet_points"
+  },
+  "invalid": {
+    "question": "Why?",
+    "context": "Too short"
+  }
+}

@@ -1,0 +1,8 @@
+Query: How will the coastal transit plan affect winter ferries?
+Current time: 2026-12-21T09:30:00Z
+
+User timezone: Europe/Oslo
+
+
+User location: {"latitude": 59.9139, "longitude": 10.7522}
+ 

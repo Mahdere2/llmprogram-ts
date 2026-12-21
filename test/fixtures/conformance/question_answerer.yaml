@@ -1,0 +1,94 @@
+name: question_answerer
+description: Answers questions based on provided context with citations
+version: 1.0.0
+
+model:
+  provider: openai
+  name: gpt-4-turbo-preview
+  temperature: 0.2
+  max_tokens: 600
+  response_format: json_object
+
+system_prompt: |
+  You are a knowledgeable assistant that answers questions based on provided context. Your responses must be:
+
+  1. Accurate and based only on the provided context
+  2. Include specific citations from the source material
+  3. Acknowledge when information is not available in the context
+  4. Provide confidence levels for your answers
+  5. Be clear and well-structured
+
+  If a question cannot be answered from the context, say so explicitly rather than making assumptions.
+
+input_schema:
+  type: object
+  required:
+    - question
+    - context
+  properties:
+    question:
+      type: string
+      description: The question to answer
+      minLength: 5
+    context:
+      type: string
+      description: The context/source material to base the answer on
+      minLength: 10
+    answer_style:
+      type: string
+      description: Style of answer to provide
+      enum: ["brief", "detailed", "bullet_points"]
+      default: "detailed"
+
+output_schema:
+  type: object
+  required:
+    - answer
+    - confidence
+    - citations
+    - answerable
+  properties:
+    answer:
+      type: string
+      description: The answer to the question
+    confidence:
+      type: number
+      description: Confidence level (0-1) in the answer
+      minimum: 0
+      maximum: 1
+    citations:
+      type: array
+      description: Specific quotes or references from the context
+      items:
+        type: object
+        properties:
+          quote:
+            type: string
+          relevance:
+            type: string
+            description: How this citation supports the answer
+    answerable:
+      type: boolean
+      description: Whether the question can be answered from the context
+    limitations:
+      type: string
+      description: Any limitations or caveats about the answer
+    related_info:
+      type: array
+      description: Additional relevant information from the context
+      items:
+        type: string
+
+template: |
+  Context:
+  {{ context }}
+
+  Question: {{ question }}
+
+  Please answer this question based solely on the provided context.
+  {% if answer_style == "brief" %}Provide a brief, concise answer.
+  {% elif answer_style == "bullet_points" %}Format your answer as bullet points.
+  {% else %}Provide a detailed, comprehensive answer.
+  {% endif %}
+
+  Include specific citations from the context and indicate your confidence level.
