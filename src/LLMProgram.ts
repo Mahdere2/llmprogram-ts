@@ -253,6 +253,19 @@ export class LLMProgram {
     }
   }
 
+  get name(): string {
+    return this.config.name;
+  }
+
+  get description(): string | undefined {
+    return this.config.description;
+  }
+
+  /** A copy keeps adapter callers from mutating the schema used for validation. */
+  get inputSchema(): ProgramConfig['input_schema'] {
+    return structuredClone(this.config.input_schema);
+  }
+
   private cleanLocalCache(): void {
     const now = Date.now();
     for (const [key, entry] of this.local_cache.entries()) {
@@ -399,7 +412,8 @@ export class LLMProgram {
       
     } catch (error: any) {
       if (error instanceof Error) {
-        throw new LLMProgramError(`LLM program execution failed: ${error.message}`);
+        const Failure = error instanceof ValidationError ? ValidationError : LLMProgramError;
+        throw new Failure(`LLM program execution failed: ${error.message}`);
       } else {
         throw new LLMProgramError(`LLM program execution failed: ${String(error)}`);
       }
