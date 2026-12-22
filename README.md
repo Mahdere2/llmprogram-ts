@@ -119,6 +119,50 @@ async function main() {
 main();
 ```
 
+### Use with the Vercel AI SDK
+
+The adapter uses AI SDK 5. For the [OpenAI example](examples/ai-sdk-agent.ts), install the matching provider too.
+
+```bash
+npm install ai@5 @ai-sdk/openai@2
+```
+
+The adapter returns a plain AI SDK `Tool`. Its input schema and default
+description come from the program YAML. To override the description, pass
+`options.description`. The SDK takes the tool name from the key in `tools`,
+so use `options.name ?? program.name` when registering the tool.
+
+```typescript
+import { openai } from '@ai-sdk/openai';
+import { generateText, stepCountIs } from 'ai';
+import { LLMProgram } from 'llmprogram';
+import { toAISDKTool } from 'llmprogram/ai-sdk';
+
+const program = new LLMProgram('examples/sentiment_analysis.yaml', { enable_cache: false });
+try {
+  const options = { name: 'sentiment_analysis', description: 'Classify a review sentiment.' };
+  const sentiment = toAISDKTool(program, options);
+  const result = await generateText({
+    model: openai('gpt-4.1-mini'),
+    prompt: 'Use the sentiment tool to classify "I love this product." and explain its score.',
+    tools: { [options.name ?? program.name]: sentiment },
+    stopWhen: stepCountIs(2),
+  });
+  console.log(result.text);
+} finally {
+  await program.close();
+}
+```
+
+The example uses `OPENAI_API_KEY` and may make multiple paid requests. The first
+step can invoke the tool and the second can use its result. Execution calls
+`program.call(input)`, so invalid input rejects with `ValidationError` before
+the program contacts its model. Importing `llmprogram` alone does not load `ai`.
+
+Choose a provider-valid registration key. For OpenAI, tool names must be at most
+64 characters and use only `[a-zA-Z0-9_-]`. Other providers can impose different
+limits. The adapter leaves both names unchanged.
+
 ### Using the CLI
 
 ```bash

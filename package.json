@@ -4,6 +4,31 @@
   "description": "A powerful TypeScript framework for creating, executing, and managing LLM programs defined in YAML. Enables building complex AI workflows with structured inputs/outputs, validation, and multiple execution environments.",
   "main": "dist/index.js",
   "types": "dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./ai-sdk": {
+      "types": "./dist/integrations/ai-sdk.d.ts",
+      "default": "./dist/integrations/ai-sdk.js"
+    },
+    "./package.json": {
+      "types": "./package.json",
+      "default": "./package.json"
+    },
+    "./dist/*.js": "./dist/*.js",
+    "./dist/*.map": "./dist/*.map",
+    "./dist/*.d.ts": "./dist/*.d.ts",
+    "./dist/*": "./dist/*.js"
+  },
+  "typesVersions": {
+    "*": {
+      "ai-sdk": [
+        "dist/integrations/ai-sdk.d.ts"
+      ]
+    }
+  },
   "bin": {
     "llmprogram": "dist/cli.js",
     "llmprogram-web": "dist/web.js"
@@ -59,7 +84,16 @@
     "jest": "^29.0.0",
     "@types/jest": "^29.0.0",
     "ts-jest": "^29.0.0",
-    "@types/nunjucks": "^3.2.7"
+    "@types/nunjucks": "^3.2.7",
+    "ai": "^5.0.303"
+  },
+  "peerDependencies": {
+    "ai": "^5.0.0"
+  },
+  "peerDependenciesMeta": {
+    "ai": {
+      "optional": true
+    }
   },
   "files": [
     "dist/**/*"
