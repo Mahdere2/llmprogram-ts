@@ -1,5 +1,6 @@
 #!/usr/bin/env node
 
+import { Command, InvalidArgumentError } from 'commander';
 import express, { Request, Response } from 'express';
 import fs from 'fs';
 import path from 'path';
@@ -151,27 +152,26 @@ function runServer(
   });
 }
 
-// If run directly
-if (require.main === module) {
-  const args = process.argv.slice(2);
-  let directory = 'examples';
-  let host = '127.0.0.1';
-  let port = 8000;
-  
-  for (let i = 0; i < args.length; i++) {
-    if (args[i] === '--directory' || args[i] === '-d') {
-      directory = args[i + 1];
-      i++;
-    } else if (args[i] === '--host') {
-      host = args[i + 1];
-      i++;
-    } else if (args[i] === '--port') {
-      port = parseInt(args[i + 1], 10);
-      i++;
-    }
+function parsePort(value: string): number {
+  const port = Number(value);
+  if (!/^\d+$/.test(value) || port < 1 || port > 65535) {
+    throw new InvalidArgumentError(`invalid port: ${value} (expected an integer from 1 to 65535)`);
   }
-  
+  return port;
+}
+
+if (require.main === module) {
+  const command = new Command()
+    .name('llmprogram-web')
+    .description('Serve LLM programs over HTTP')
+    .option('-d, --directory <path>', 'Directory containing program files', 'examples')
+    .option('--host <host>', 'Host to listen on', '127.0.0.1')
+    .option('--port <port>', 'Port to listen on (1-65535)', parsePort, 8000)
+    .allowExcessArguments(false)
+    .parse();
+
+  const { directory, host, port } = command.opts();
   runServer(directory, host, port);
 }
 
-export { createApp, runServer };
+export { createApp, parsePort, runServer };
