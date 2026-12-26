@@ -112,4 +112,48 @@ describe('LLMProgram', () => {
       errSpy.mockRestore();
     }
   });
+
+  it('limits concurrent requests and returns results in input order', async () => {
+    const program = new LLMProgram(SENTIMENT_YAML, { api_key: 'test-key', enable_cache: false, max_workers: 2 });
+    const inputs = Array.from({ length: 6 }, (_, index) => ({ text: `item-${index}` }));
+    let releaseFirst!: () => void;
+    const first = new Promise<void>((resolve) => { releaseFirst = resolve; });
+    const finished: number[] = [];
+    let active = 0;
+    let peak = 0;
+    mockCreate.mockImplementation(async ({ messages }) => {
+      const index = Number(messages[1].content.match(/item-(\d+)/)[1]);
+      peak = Math.max(peak, ++active);
+      // Hold the first response until the second one has finished.
+      if (index === 0) await first;
+      else await Promise.resolve();
+      finished.push(index);
+      active--;
+      if (index === 1) releaseFirst();
+      const content = JSON.stringify({ sentiment: 'positive', score: index / 10 });
+      return { choices: [{ message: { content } }] };
+    });
+
+    const results = await program.batchProcess(inputs);
+    expect(peak).toBe(2);
+    expect(finished[0]).toBe(1);
+    expect(results.map(result => result.score)).toEqual([0, 0.1, 0.2, 0.3, 0.4, 0.5]);
+  });
+
+  it.each([undefined, 0])('uses four workers for max_workers=%s and handles empty batches', async (max_workers) => {
+    const program = new LLMProgram(SENTIMENT_YAML, { api_key: 'test-key', enable_cache: false, max_workers });
+    const call = jest.spyOn(program, 'call').mockResolvedValue({});
+    await expect(program.batchProcess([])).resolves.toEqual([]);
+    expect(call).not.toHaveBeenCalled();
+    const batch = program.batchProcess(Array.from({ length: 6 }, () => SENTIMENT_INPUTS));
+    expect(call).toHaveBeenCalledTimes(4);
+    await expect(batch).resolves.toHaveLength(6);
+  });
+
+  it('stops scheduling work after a failed call', async () => {
+    const program = new LLMProgram(SENTIMENT_YAML, { api_key: 'test-key', enable_cache: false, max_workers: 2 });
+    const call = jest.spyOn(program, 'call').mockRejectedValueOnce(new Error('failed input')).mockResolvedValue({});
+    await expect(program.batchProcess([1, 2, 3])).rejects.toThrow('failed input');
+    expect(call).toHaveBeenCalledTimes(2);
+  });
 });
