@@ -119,6 +119,15 @@ async function main() {
 main();
 ```
 
+### Batch processing
+
+`batchProcess(inputs)` runs up to four inputs at once by default and returns results in the same order as the inputs. Set a positive integer `max_workers` when constructing a program to choose another limit; invalid values use the default.
+
+```typescript
+const program = new LLMProgram('sentiment_analysis.yaml', { max_workers: 2 });
+const results = await program.batchProcess(inputs);
+```
+
 ### Use with the Vercel AI SDK
 
 The adapter uses AI SDK 5. For the [OpenAI example](examples/ai-sdk-agent.ts), install the matching provider too.

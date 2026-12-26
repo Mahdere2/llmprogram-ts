@@ -19,6 +19,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Fixed
 
 - Handlebars templates no longer HTML-escape values in prompts (#9).
+- `batchProcess` respects `max_workers` instead of sending every request at once (#37).
 
 ## [0.1.0] - 2025-08-26
 
